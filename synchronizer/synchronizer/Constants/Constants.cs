@@ -1,4 +1,4 @@
-namespace synchronizer.Constants;
+namespace Synchronizer.Constants;
 
 public static class Constants
 {
@@ -19,5 +19,42 @@ public static class Constants
         public const string ApplicationStarted = "Synchronizer API started successfully";
         public const string EnvironmentDev = "Running in Development mode";
         public const string EnvironmentProd = "Running in Production mode";
+    }
+
+    public static class LtsApi
+    {
+        public const string BaseUrlKey = "LtsApi:BaseUrl";
+        public const string FrameRoute = "api/lts/v1/frame?droneId={0}&utc={1}";
+
+        // round-trip format - keeps the milliseconds and the +00:00 offset
+        public const string UtcFormat = "O";
+    }
+
+    public static class ConfigMessages
+    {
+        public const string MissingConfigKey = "Missing configuration key: {0}";
+    }
+
+    public static class ValidationMessages
+    {
+        public const string PixelOutsideImage = "{0} = {1} is outside the image ({2} = {3})";
+    }
+
+    public static class LtsClientMessages
+    {
+        public const string FrameNotFound = "LTS has no telemetry for drone {DroneId} at {Utc:O}";
+        public const string EmptyResponse = "LTS answered drone {DroneId} at {Utc:O} with an empty body";
+    }
+
+    public static class SyncApi
+    {
+        public const string Route = "api/sync/v1";
+        public const string FrameEndpoint = "frame";
+    }
+
+    public static class FrameSyncMessages
+    {
+        public const string NoTelemetry = "No telemetry for drone {0} at this frame";
+        public const string FrameMatched = "Frame of drone {DroneId} at {FrameUtc:O} matched telemetry {GapMs:F0} ms away";
     }
 }

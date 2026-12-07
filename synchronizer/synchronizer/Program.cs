@@ -1,9 +1,18 @@
-using static synchronizer.Constants.Constants;
-using static synchronizer.Constants.Constants.Logging;
+using static Synchronizer.Constants.Constants;
+using static Synchronizer.Constants.Constants.Logging;
+using Synchronizer.Interfaces;
+using Synchronizer.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services
+string ltsBaseUrl = builder.Configuration[LtsApi.BaseUrlKey]
+    ?? throw new InvalidOperationException(string.Format(ConfigMessages.MissingConfigKey, LtsApi.BaseUrlKey));
+
+builder.Services.AddHttpClient<ILtsClient, LtsClient>(client =>
+    client.BaseAddress = new Uri(ltsBaseUrl));
+builder.Services.AddScoped<IFrameSyncService, FrameSyncService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
