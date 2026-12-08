@@ -34,8 +34,8 @@ public class FrameSyncService: IFrameSyncService
         {
             DroneId = request.DroneId,
             FrameUtc = frameUtc,
-            PixelX = request.PixelX,
-            PixelY = request.PixelY,
+            SelectedPixelX = request.SelectedPixelX,
+            SelectedPixelY = request.SelectedPixelY,
             ImageWidth = request.ImageWidth,
             ImageHeight = request.ImageHeight,
             Telemetry = ltsFrame.Telemetry,

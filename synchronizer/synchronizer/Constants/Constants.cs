@@ -35,6 +35,16 @@ public static class Constants
         public const string MissingConfigKey = "Missing configuration key: {0}";
     }
 
+    public static class ValidationLimits
+    {
+        // 8K - no drone camera sends a bigger frame
+        public const int MaxImageDimension = 8192;
+        public const int MaxPixelIndex = MaxImageDimension - 1;
+         
+        // a Wowza segment is a few seconds long
+        public const double MaxOffsetSeconds = 60;
+    }
+
     public static class ValidationMessages
     {
         public const string PixelOutsideImage = "{0} = {1} is outside the image ({2} = {3})";
