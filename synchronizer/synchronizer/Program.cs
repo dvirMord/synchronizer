@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using static Synchronizer.Constants.Constants;
 using static Synchronizer.Constants.Constants.Logging;
 using Synchronizer.Interfaces;
@@ -10,10 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 string ltsBaseUrl = builder.Configuration[LtsApi.BaseUrlKey]
     ?? throw new InvalidOperationException(string.Format(ConfigMessages.MissingConfigKey, LtsApi.BaseUrlKey));
 
+string archiveBaseUrl = builder.Configuration[ArchiveApi.BaseUrlKey]
+    ?? throw new InvalidOperationException(string.Format(ConfigMessages.MissingConfigKey, ArchiveApi.BaseUrlKey));
+
 builder.Services.AddHttpClient<ILtsClient, LtsClient>(client =>
     client.BaseAddress = new Uri(ltsBaseUrl));
+builder.Services.AddHttpClient<IArchiveClient, ArchiveClient>(client =>
+    client.BaseAddress = new Uri(archiveBaseUrl));
 builder.Services.AddScoped<IFrameSyncService, FrameSyncService>();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // "Live" and "Archive" as text, numbers are refused
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

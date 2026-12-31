@@ -16,7 +16,7 @@ public class LtsClient : ILtsClient
         _logger = logger;
     }
 
-    public async Task<LtsFrameRo?> LookupFrameAsync(string droneId, DateTimeOffset utc, CancellationToken ct = default)
+    public async Task<TelemetryFrameRo?> LookupFrameAsync(string droneId, DateTimeOffset utc, CancellationToken ct = default)
     {
         // escaped, otherwise the + in +00:00 reaches LTS as a space
         string utcText = Uri.EscapeDataString(utc.ToString(LtsApi.UtcFormat));
@@ -31,7 +31,7 @@ public class LtsClient : ILtsClient
         }
         response.EnsureSuccessStatusCode();
 
-        LtsFrameRo? ltsFrame = await response.Content.ReadFromJsonAsync<LtsFrameRo>(ct);
+        TelemetryFrameRo? ltsFrame = await response.Content.ReadFromJsonAsync<TelemetryFrameRo>(ct);
         if (ltsFrame == null)
         {
             this._logger.LogWarning(LtsClientMessages.EmptyResponse, droneId, utc);

@@ -7,17 +7,19 @@ namespace Synchronizer.Services;
 public class FrameSyncService: IFrameSyncService
 {
     private readonly ILtsClient _ltsClient;
+    private readonly IArchiveClient _archiveClient;
     private readonly ILogger<FrameSyncService> _logger;
-    public FrameSyncService(ILtsClient ltsClient, ILogger<FrameSyncService> logger)
+    public FrameSyncService(ILtsClient ltsClient, IArchiveClient archiveClient, ILogger<FrameSyncService> logger)
     {
         _ltsClient = ltsClient;
+        _archiveClient = archiveClient;
         _logger = logger;
     }
     public async Task<FrameSyncRo?> SyncFrameAsync(FrameSyncRequestDto request, CancellationToken ct)
     {
         DateTimeOffset frameUtc = request.SegmentPdt.AddSeconds(request.OffsetSeconds);
 
-        LtsFrameRo? frame = await this._ltsClient.LookupFrameAsync(request.DroneId, frameUtc,ct);
+        TelemetryFrameRo? frame = await this.LookupFrameAsync(request.DroneId, request.Source, frameUtc, ct);
         if(frame == null)
         {
             return null;
@@ -28,7 +30,17 @@ public class FrameSyncService: IFrameSyncService
         return response;
     }
 
-    private static FrameSyncRo BuildResponse(FrameSyncRequestDto request, DateTimeOffset frameUtc, LtsFrameRo ltsFrame)
+    private async Task<TelemetryFrameRo?> LookupFrameAsync(string droneId, FrameSource source, DateTimeOffset frameUtc, CancellationToken ct)
+    {
+        if (source == FrameSource.Archive)
+        {
+            return await this._archiveClient.LookupFrameAsync(droneId, frameUtc, ct);
+        }
+
+        return await this._ltsClient.LookupFrameAsync(droneId, frameUtc, ct);
+    }
+
+    private static FrameSyncRo BuildResponse(FrameSyncRequestDto request, DateTimeOffset frameUtc, TelemetryFrameRo telemetryFrame)
     {
         return new FrameSyncRo
         {
@@ -38,9 +50,9 @@ public class FrameSyncService: IFrameSyncService
             SelectedPixelY = request.SelectedPixelY,
             ImageWidth = request.ImageWidth,
             ImageHeight = request.ImageHeight,
-            Telemetry = ltsFrame.Telemetry,
-            TelemetryUtc = ltsFrame.TelemetryUtc,
-            GapMs = (frameUtc - ltsFrame.TelemetryUtc).TotalMilliseconds
+            Telemetry = telemetryFrame.Telemetry,
+            TelemetryUtc = telemetryFrame.TelemetryUtc,
+            GapMs = (frameUtc - telemetryFrame.TelemetryUtc).TotalMilliseconds
         };
     }
 }

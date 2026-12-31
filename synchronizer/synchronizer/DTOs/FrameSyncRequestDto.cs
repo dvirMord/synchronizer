@@ -5,9 +5,12 @@ namespace Synchronizer.DTOs;
 public class FrameSyncRequestDto : IValidatableObject
 {
     public required string DroneId { get; init; }
+    public required FrameSource Source { get; init; }
+
+    // the start time of the live segment, or of the recording
     public required DateTimeOffset SegmentPdt { get; init; }
 
-    [Range(0, ValidationLimits.MaxOffsetSeconds)]
+    [Range(0, ValidationLimits.MaxArchiveOffsetSeconds)]
     public required double OffsetSeconds { get; init; }
 
     [Range(0, ValidationLimits.MaxPixelIndex)]
@@ -22,21 +25,26 @@ public class FrameSyncRequestDto : IValidatableObject
     [Range(1, ValidationLimits.MaxImageDimension)]
     public required int ImageHeight { get; init; }
 
-    // runs after [Range]; a bad field here also returns 400
+    // ASP.NET calls this by itself before the controller; any error returns 400
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        List<ValidationResult> errors = new List<ValidationResult>();
+
+        if (Source == FrameSource.Live && OffsetSeconds > ValidationLimits.MaxLiveOffsetSeconds)
+        {
+            errors.Add(new ValidationResult(ValidationMessages.LiveOffsetTooLong));
+        }
+
         if (SelectedPixelX >= ImageWidth)
         {
-            yield return new ValidationResult(
-                string.Format(ValidationMessages.PixelOutsideImage, nameof(SelectedPixelX), SelectedPixelX, nameof(ImageWidth), ImageWidth),
-                [nameof(SelectedPixelX)]);
+            errors.Add(new ValidationResult(ValidationMessages.PixelXOutsideImage));
         }
 
         if (SelectedPixelY >= ImageHeight)
         {
-            yield return new ValidationResult(
-                string.Format(ValidationMessages.PixelOutsideImage, nameof(SelectedPixelY), SelectedPixelY, nameof(ImageHeight), ImageHeight),
-                [nameof(SelectedPixelY)]);
+            errors.Add(new ValidationResult(ValidationMessages.PixelYOutsideImage));
         }
+
+        return errors;
     }
 }

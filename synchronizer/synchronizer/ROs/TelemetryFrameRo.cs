@@ -1,7 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 
 namespace Synchronizer.ROs;
-public class LtsFrameRo
+public class TelemetryFrameRo
 {
     [JsonPropertyName("Telemetry")]
     public TelemetryRo? Telemetry { get; init; }
