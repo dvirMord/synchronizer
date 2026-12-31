@@ -20,16 +20,17 @@ public class ArchiveClient : IArchiveClient
     {
         ArchiveAroundRo? around = await this.GetAroundAsync(droneId, utc, ct);
         ArchivePacketRo? closest = FindClosest(around, utc);
-        if (closest == null)
+        if (around == null || closest == null)
         {
             this._logger.LogWarning(ArchiveClientMessages.FrameNotFound, droneId, utc);
             return null;
         }
 
         double gapMs = GapFrom(closest, utc).TotalMilliseconds;
-        if (gapMs > ArchiveLookup.MaxGapMs)
+        // the same rule as in LTS: a bigger gap means that packets are missing
+        if (around.UsualIntervalMs == null || gapMs > around.UsualIntervalMs)
         {
-            this._logger.LogWarning(ArchiveClientMessages.TooFar, droneId, utc, gapMs);
+            this._logger.LogWarning(ArchiveClientMessages.TooFar, droneId, utc, gapMs, around.UsualIntervalMs);
             return null;
         }
 

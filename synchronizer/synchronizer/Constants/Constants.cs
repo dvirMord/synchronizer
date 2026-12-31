@@ -39,12 +39,6 @@ public static class Constants
         public const string UtcFormat = "O";
     }
 
-    public static class ArchiveLookup
-    {
-        // the slowest drone sends one packet per second
-        public const double MaxGapMs = 1000;
-    }
-
     public static class ConfigMessages
     {
         public const string MissingConfigKey = "Missing configuration key: {0}";
@@ -79,7 +73,7 @@ public static class Constants
     public static class ArchiveClientMessages
     {
         public const string FrameNotFound = "The archive has no telemetry for drone {DroneId} near {Utc:O}";
-        public const string TooFar = "The closest telemetry in the archive for drone {DroneId} at {Utc:O} is {GapMs:F0} ms away, too far to use";
+        public const string TooFar = "The closest telemetry in the archive for drone {DroneId} at {Utc:O} is {GapMs:F0} ms away, but this drone usually sends every {UsualIntervalMs:F0} ms";
     }
 
     public static class SyncApi
